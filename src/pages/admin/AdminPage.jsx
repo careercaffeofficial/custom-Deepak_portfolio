@@ -365,6 +365,25 @@ export default function AdminPage() {
                 />
               </div>
 
+              <div className="admin-grid-2">
+                <div className="admin-field">
+                  <label>Primary CTA Button Label</label>
+                  <input
+                    className="admin-input"
+                    value={profile.heroCtaPrimary || ''}
+                    onChange={(e) => updateDraft('profile', { ...profile, heroCtaPrimary: e.target.value })}
+                  />
+                </div>
+                <div className="admin-field">
+                  <label>Secondary CTA Button Label</label>
+                  <input
+                    className="admin-input"
+                    value={profile.heroCtaSecondary || ''}
+                    onChange={(e) => updateDraft('profile', { ...profile, heroCtaSecondary: e.target.value })}
+                  />
+                </div>
+              </div>
+
               <div className="admin-field">
                 <label>Skills Marquee (comma separated)</label>
                 <input
@@ -380,6 +399,62 @@ export default function AdminPage() {
                     })
                   }
                 />
+              </div>
+            </div>
+
+            <div className="admin-card">
+              <h3 className="heading-3" style={{ marginBottom: '18px' }}>
+                Page Headings &amp; Subtitles
+              </h3>
+              <div className="admin-grid-2">
+                <div className="admin-field">
+                  <label>Home · Selected Work Heading</label>
+                  <input
+                    className="admin-input"
+                    value={home.selectedWorkHeading || ''}
+                    onChange={(e) => updateDraft('home', { ...home, selectedWorkHeading: e.target.value })}
+                  />
+                </div>
+                <div className="admin-field">
+                  <label>Home · Selected Work Eyebrow</label>
+                  <input
+                    className="admin-input"
+                    value={home.selectedWorkEyebrow || ''}
+                    onChange={(e) => updateDraft('home', { ...home, selectedWorkEyebrow: e.target.value })}
+                  />
+                </div>
+                <div className="admin-field">
+                  <label>Work Page Title</label>
+                  <input
+                    className="admin-input"
+                    value={home.workPageTitle || ''}
+                    onChange={(e) => updateDraft('home', { ...home, workPageTitle: e.target.value })}
+                  />
+                </div>
+                <div className="admin-field">
+                  <label>Work Page Subtitle</label>
+                  <input
+                    className="admin-input"
+                    value={home.workPageSubtitle || ''}
+                    onChange={(e) => updateDraft('home', { ...home, workPageSubtitle: e.target.value })}
+                  />
+                </div>
+                <div className="admin-field">
+                  <label>Research Page Title</label>
+                  <input
+                    className="admin-input"
+                    value={home.researchPageTitle || ''}
+                    onChange={(e) => updateDraft('home', { ...home, researchPageTitle: e.target.value })}
+                  />
+                </div>
+                <div className="admin-field">
+                  <label>Research Page Subtitle</label>
+                  <input
+                    className="admin-input"
+                    value={home.researchPageSubtitle || ''}
+                    onChange={(e) => updateDraft('home', { ...home, researchPageSubtitle: e.target.value })}
+                  />
+                </div>
               </div>
             </div>
 
@@ -715,39 +790,32 @@ export default function AdminPage() {
           <div>
             <div className="admin-card">
               <div className="admin-card-header">
-                <h3 className="heading-3">Database &amp; Storage</h3>
-                <span className={`admin-pill${storageStatus?.mode === 'mongodb' ? ' success' : ''}`}>
-                  {storageStatus?.mode === 'mongodb' ? 'MongoDB Active' : 'JSON Fallback'}
+                <h3 className="heading-3">MongoDB Database &amp; GridFS</h3>
+                <span className="admin-pill success">
+                  MongoDB Connected
                 </span>
               </div>
               <div className="admin-grid-2" style={{ marginBottom: '12px' }}>
                 <div>
-                  <div className="small">Active Backend</div>
+                  <div className="small">Database</div>
                   <strong style={{ fontSize: '15px' }}>
-                    {storageStatus?.mode === 'mongodb'
-                      ? `MongoDB (${storageStatus.dbName})`
-                      : 'Local JSON (data/portfolio.json)'}
+                    {storageStatus?.dbName || 'portfolio_cms'}
                   </strong>
                 </div>
                 <div>
-                  <div className="small">Configured URI</div>
+                  <div className="small">Cluster URI</div>
                   <strong style={{ fontSize: '13px', wordBreak: 'break-all' }}>
-                    {storageStatus?.uri || 'mongodb://127.0.0.1:27017/portfolio_cms'}
+                    {storageStatus?.uri || ''}
                   </strong>
                 </div>
               </div>
               {storageStatus?.collections && (
-                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '10px' }}>
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                   <span className="admin-pill">Works: {storageStatus.collections.works}</span>
                   <span className="admin-pill">Graphics: {storageStatus.collections.graphics}</span>
                   <span className="admin-pill">Research: {storageStatus.collections.research}</span>
-                  <span className="admin-pill">Uploads: {storageStatus.collections.mediaFiles}</span>
+                  <span className="admin-pill">GridFS Files: {storageStatus.collections.mediaFiles}</span>
                 </div>
-              )}
-              {storageStatus?.warning && (
-                <p className="small" style={{ color: '#facc15' }}>
-                  {storageStatus.warning} Start local MongoDB or set <code>MONGODB_URI</code> in <code>.env</code> and restart the server to switch to MongoDB automatically.
-                </p>
               )}
             </div>
 

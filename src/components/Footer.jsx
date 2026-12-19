@@ -12,11 +12,11 @@ export default function Footer() {
       <div className="container">
         <div className="footer-cta-row">
           <div>
-            <span className="footer-eyebrow">{profile.roleEyebrow || 'Open to opportunities'}</span>
+            {profile.roleEyebrow && <span className="footer-eyebrow">{profile.roleEyebrow}</span>}
             <h2 className="footer-cta-heading">
-              {profile.footerHeadline || "Let's build something"}
+              {profile.footerHeadline}
               <br />
-              <span className="footer-cta-accent">{profile.footerAccent || 'remarkable together.'}</span>
+              <span className="footer-cta-accent">{profile.footerAccent}</span>
             </h2>
           </div>
           <div className="footer-cta-actions">
@@ -42,8 +42,8 @@ export default function Footer() {
 
         <div className="footer-main-grid">
           <div>
-            <div className="footer-logo-pro">{profile.fullName || profile.brandName || 'Portfolio'}</div>
-            <p className="footer-bio">{profile.footerBio}</p>
+            <div className="footer-logo-pro">{profile.fullName || profile.brandName}</div>
+            {profile.footerBio && <p className="footer-bio">{profile.footerBio}</p>}
             {profile.availabilityText && (
               <div className="footer-status-pill">
                 <span className="status-dot" />
@@ -66,9 +66,6 @@ export default function Footer() {
             <NavLink to="/research" className={({ isActive }) => `footer-link-pro${isActive ? ' footer-link-active' : ''}`}>
               Research
             </NavLink>
-            <Link to="/admin" className="footer-link-pro">
-              Admin Panel ↗
-            </Link>
           </div>
 
           <div className="footer-col">
@@ -103,7 +100,7 @@ export default function Footer() {
 
         <div className="footer-bottom-pro">
           <span>
-            © {new Date().getFullYear()} {profile.fullName || 'Portfolio'} · All rights reserved
+            © {new Date().getFullYear()} {profile.fullName}
           </span>
           <span>{profile.locationText || ''}</span>
         </div>

@@ -15,7 +15,6 @@ export default function CommandPalette() {
       { group: 'Pages', label: 'Work', shortcut: '⌘W', to: '/work' },
       { group: 'Pages', label: 'About', shortcut: '⌘A', to: '/about' },
       { group: 'Pages', label: 'Research', shortcut: '⌘R', to: '/research' },
-      { group: 'Pages', label: 'Admin CMS Panel', shortcut: 'CMS', to: '/admin' },
     ];
     const works = (data?.works || []).map((w, i) => ({
       group: 'Case Studies',

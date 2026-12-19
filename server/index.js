@@ -5,7 +5,6 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {
   ROOT_DIR,
-  UPLOADS_DIR,
   initStorage,
   closeStorage,
   getStorageStatus,
@@ -22,7 +21,6 @@ import {
   openMediaDownload,
   deleteMediaFile,
 } from './store.js';
-import { THEME_PRESETS } from './seedData.js';
 
 const PORT = Number(process.env.PORT || 3001);
 const SESSION_COOKIE = 'pf_admin_session';
@@ -87,25 +85,24 @@ export async function startServer(port = PORT) {
   const app = express();
   app.use(express.json({ limit: '5mb' }));
 
-  // Serve uploaded files from MongoDB GridFS (or fall back to local uploads/)
+  // Serve uploaded files directly from MongoDB GridFS
   app.get('/uploads/:filename', async (req, res, next) => {
     try {
       const safeName = path.basename(req.params.filename);
       const gridFile = await openMediaDownload(safeName);
-      if (gridFile) {
-        res.setHeader('Content-Type', gridFile.contentType);
-        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-        gridFile.stream.on('error', () => res.status(404).end());
-        return gridFile.stream.pipe(res);
+      if (!gridFile) {
+        return res.status(404).json({ error: 'Media file not found in MongoDB GridFS.' });
       }
-      return next();
+      res.setHeader('Content-Type', gridFile.contentType);
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      gridFile.stream.on('error', () => res.status(404).end());
+      return gridFile.stream.pipe(res);
     } catch (err) {
       return next(err);
     }
   });
-  app.use('/uploads', express.static(UPLOADS_DIR));
 
-  // Public + Admin Portfolio Data
+  // Public + Admin Portfolio Data (100% from MongoDB)
   app.get('/api/portfolio', async (req, res) => {
     try {
       const data = await readPortfolio();
@@ -116,7 +113,6 @@ export async function startServer(port = PORT) {
         ...data,
         works: includeDrafts ? data.works : (data.works || []).filter((w) => w.published !== false),
         research: includeDrafts ? data.research : (data.research || []).filter((r) => r.published !== false),
-        themePresets: THEME_PRESETS,
       };
       res.json(payload);
     } catch (err) {
@@ -124,7 +120,7 @@ export async function startServer(port = PORT) {
     }
   });
 
-  // Storage status (MongoDB vs JSON fallback)
+  // Storage status
   app.get('/api/storage', requireAdmin, async (_req, res) => {
     try {
       const status = await getStorageStatus();
@@ -182,7 +178,7 @@ export async function startServer(port = PORT) {
     return res.json({ ok: true });
   });
 
-  // Save full or partial portfolio
+  // Save full or partial portfolio to MongoDB
   app.put('/api/portfolio', requireAdmin, async (req, res) => {
     try {
       const current = await readPortfolio();
@@ -195,9 +191,10 @@ export async function startServer(port = PORT) {
         graphics: body.graphics ?? current.graphics,
         research: body.research ?? current.research,
         researchStats: body.researchStats ?? current.researchStats,
+        themePresets: body.themePresets ?? current.themePresets,
       };
       const saved = await writePortfolio(next);
-      res.json({ ...saved, themePresets: THEME_PRESETS });
+      res.json(saved);
     } catch (err) {
       res.status(500).json({ error: err.message });
     }
@@ -205,7 +202,7 @@ export async function startServer(port = PORT) {
 
   app.post('/api/portfolio/reset', requireAdmin, async (_req, res) => {
     const data = await resetPortfolio();
-    res.json({ ...data, themePresets: THEME_PRESETS });
+    res.json(data);
   });
 
   app.post('/api/portfolio/import', requireAdmin, async (req, res) => {
@@ -214,15 +211,14 @@ export async function startServer(port = PORT) {
       if (!body || typeof body !== 'object' || !body.profile || !Array.isArray(body.works)) {
         return res.status(400).json({ error: 'Invalid portfolio JSON structure.' });
       }
-      const { themePresets: _ignore, ...clean } = body;
-      const saved = await writePortfolio(clean);
-      return res.json({ ...saved, themePresets: THEME_PRESETS });
+      const saved = await writePortfolio(body);
+      return res.json(saved);
     } catch (err) {
       return res.status(500).json({ error: err.message });
     }
   });
 
-  // Media upload -> GridFS (MongoDB) or local disk fallback
+  // Media upload -> MongoDB GridFS
   app.post('/api/upload', requireAdmin, (req, res) => {
     upload.single('file')(req, res, async (err) => {
       if (err) {

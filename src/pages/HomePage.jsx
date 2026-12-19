@@ -6,7 +6,7 @@ import { SocialToolbar } from '../components/SharedChrome';
 
 export default function HomePage() {
   const { data, applyTheme } = usePortfolio();
-  const [activeStepId, setActiveStepId] = useState('step-1');
+  const [activeStepId, setActiveStepId] = useState('');
 
   useEffect(() => {
     applyTheme('home');
@@ -16,6 +16,12 @@ export default function HomePage() {
   const home = data?.home || {};
   const skills = profile.skills || [];
   const steps = home.aiWorkflowSteps || [];
+
+  useEffect(() => {
+    if (!activeStepId && steps.length > 0) {
+      setActiveStepId(steps[0].id);
+    }
+  }, [steps, activeStepId]);
 
   return (
     <div className="page" id="page-home">
@@ -27,33 +33,36 @@ export default function HomePage() {
             <div className="hero-intro">
               <h1 className="hero-identity-headline">
                 <span className="hih-line1">
-                  {profile.headlineLine1 || 'Full-time'} <em>{profile.headlineEm1 || 'Product Designer'}</em>
+                  {profile.headlineLine1} <em>{profile.headlineEm1}</em>
                 </span>
                 <span className="hih-line2">
-                  {profile.headlineLine2 || '& Part-time'} <em>{profile.headlineEm2 || 'Developer.'}</em>
+                  {profile.headlineLine2} <em>{profile.headlineEm2}</em>
                 </span>
               </h1>
 
-              <p className="hero-sub-headline">{profile.subheadline}</p>
+              {profile.subheadline && <p className="hero-sub-headline">{profile.subheadline}</p>}
 
               <div className="hero-actions">
-                <Link to="/work" className="btn btn-primary btn-large">
-                  View case studies
-                </Link>
-                <Link to="/about" className="btn btn-secondary btn-large">
-                  Read philosophy
-                </Link>
+                {profile.heroCtaPrimary && (
+                  <Link to="/work" className="btn btn-primary btn-large">
+                    {profile.heroCtaPrimary}
+                  </Link>
+                )}
+                {profile.heroCtaSecondary && (
+                  <Link to="/about" className="btn btn-secondary btn-large">
+                    {profile.heroCtaSecondary}
+                  </Link>
+                )}
               </div>
             </div>
 
-            <div className="portrait-container">
-              <div className="portrait">
-                <img
-                  src={profile.portraitUrl || '/placeholders/portrait.svg'}
-                  alt={profile.fullName || 'Designer Portrait'}
-                />
+            {profile.portraitUrl && (
+              <div className="portrait-container">
+                <div className="portrait">
+                  <img src={profile.portraitUrl} alt={profile.fullName || ''} />
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* SKILLS MARQUEE */}
@@ -86,8 +95,10 @@ export default function HomePage() {
               gap: '16px',
             }}
           >
-            <h2 className="heading-2 font-semibold">Selected Work</h2>
-            <span className="caption accent-text font-semibold">Product Design &amp; Research</span>
+            <h2 className="heading-2 font-semibold">{home.selectedWorkHeading}</h2>
+            {home.selectedWorkEyebrow && (
+              <span className="caption accent-text font-semibold">{home.selectedWorkEyebrow}</span>
+            )}
           </div>
 
           <WorkExplorer includeResearchCards showSort defaultView="cards" />
@@ -100,7 +111,7 @@ export default function HomePage() {
           <div className="philosophy-grid">
             <div>
               <h2 className="heading-3 font-semibold" style={{ marginBottom: '20px' }}>
-                Philosophy
+                {home.philosophyHeading}
               </h2>
               <p className="body-large text-primary" style={{ marginBottom: '20px', fontWeight: 500 }}>
                 {home.philosophyLead}
@@ -127,7 +138,7 @@ export default function HomePage() {
         {steps.length > 0 && (
           <section style={{ padding: '32px 0 40px' }}>
             <h2 className="heading-3 font-semibold" style={{ marginBottom: '14px' }}>
-              AI as Design Partner
+              {home.aiWorkflowHeading}
             </h2>
             <p className="body-base text-secondary" style={{ marginBottom: '36px', maxWidth: '620px' }}>
               {home.aiWorkflowIntro}

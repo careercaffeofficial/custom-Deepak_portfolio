@@ -16,6 +16,14 @@ export default function AboutEditor({ about, setAbout, onNotify }) {
         <h3 className="heading-3" style={{ marginBottom: '18px' }}>
           Biography &amp; Photo
         </h3>
+        <div className="admin-field">
+          <label>About Page Heading</label>
+          <input
+            className="admin-input"
+            value={about.pageTitle || ''}
+            onChange={(e) => update({ pageTitle: e.target.value })}
+          />
+        </div>
         <ImageUploader
           label="About Page Portrait Photo"
           value={about.portraitUrl || ''}
@@ -336,7 +344,7 @@ export default function AboutEditor({ about, setAbout, onNotify }) {
                     id: `sk-${Date.now()}`,
                     title: 'New Artwork',
                     caption: 'Sketch · 2026',
-                    imageUrl: '/placeholders/sketch-2.svg',
+                    imageUrl: '',
                     featured: false,
                   },
                 ],

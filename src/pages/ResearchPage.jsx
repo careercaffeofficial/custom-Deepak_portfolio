@@ -10,6 +10,7 @@ export default function ResearchPage() {
     applyTheme('research');
   }, [applyTheme]);
 
+  const home = data?.home || {};
   const research = data?.research || [];
   const stats = data?.researchStats || [];
 
@@ -19,11 +20,13 @@ export default function ResearchPage() {
         <section className="page-section">
           <div className="reading-width">
             <h1 className="heading-1" style={{ marginBottom: '16px' }}>
-              Research
+              {home.researchPageTitle}
             </h1>
-            <p className="body-large text-secondary" style={{ marginBottom: '52px' }}>
-              Thoughts on enterprise UX reverse-engineering, non-deterministic AI interfaces, and layout architecture.
-            </p>
+            {home.researchPageSubtitle && (
+              <p className="body-large text-secondary" style={{ marginBottom: '52px' }}>
+                {home.researchPageSubtitle}
+              </p>
+            )}
 
             {research.length === 0 ? (
               <div className="work-empty">

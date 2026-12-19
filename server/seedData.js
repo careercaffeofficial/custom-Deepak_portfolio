@@ -118,8 +118,46 @@ export const THEME_PRESETS = {
   },
 };
 
+function makeSeedSvg(w, h, bg1, bg2, accent, title, subtitle) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="${bg1}"/>
+      <stop offset="100%" stop-color="${bg2}"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="${w}" height="${h}" fill="url(#g)"/>
+  <rect width="${w}" height="${h}" fill="url(#grid)"/>
+  <rect x="36" y="36" width="${w - 72}" height="${h - 72}" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+  <rect x="60" y="60" width="80" height="6" fill="${accent}"/>
+  <text x="60" y="${h / 2 - 8}" fill="#ffffff" font-family="Outfit, Inter, sans-serif" font-size="34" font-weight="700">${title}</text>
+  <text x="60" y="${h / 2 + 28}" fill="rgba(255,255,255,0.68)" font-family="Inter, sans-serif" font-size="16" font-weight="500">${subtitle}</text>
+</svg>`;
+}
+
+export const SEED_MEDIA_ASSETS = [
+  { filename: 'seed-portrait.svg', content: makeSeedSvg(600, 800, '#140b24', '#07050a', '#c084fc', 'PORTRAIT', 'Stored in MongoDB GridFS') },
+  { filename: 'seed-case-emerald.svg', content: makeSeedSvg(1200, 750, '#00472f', '#02150e', '#10b981', 'CIVIC REPORTING FLOW', 'Case Study Cover') },
+  { filename: 'seed-case-cobalt.svg', content: makeSeedSvg(1200, 750, '#093473', '#040b14', '#7195f8', 'JOB PULSE DASHBOARD', 'Real-time feed architecture') },
+  { filename: 'seed-case-purple.svg', content: makeSeedSvg(1200, 750, '#3e1669', '#090314', '#c084fc', 'BENCH SALES AI', 'Enterprise recruitment workspace') },
+  { filename: 'seed-case-violet.svg', content: makeSeedSvg(1200, 750, '#3b0745', '#070617', '#e879f9', 'LEO DESIGN SYSTEM', 'Primitive to Semantic tokens') },
+  { filename: 'seed-case-blurple.svg', content: makeSeedSvg(1200, 750, '#1e144f', '#070316', '#818cf8', 'STRIPE UX ANALYSIS', 'Information hierarchy teardown') },
+  { filename: 'seed-case-navy.svg', content: makeSeedSvg(1200, 750, '#101d35', '#05070a', '#38bdf8', 'NON-DETERMINISTIC AI', 'Human-in-the-loop controls') },
+  { filename: 'seed-sketch-1.svg', content: makeSeedSvg(800, 900, '#191922', '#09090d', '#facc15', 'SKETCH STUDY 01', 'Observational study') },
+  { filename: 'seed-sketch-2.svg', content: makeSeedSvg(800, 700, '#181820', '#09090d', '#facc15', 'SKETCH STUDY 02', 'Proportion and grid') },
+  { filename: 'seed-sketch-3.svg', content: makeSeedSvg(800, 700, '#16161d', '#09090d', '#facc15', 'SKETCH STUDY 03', 'Light and contrast') },
+  { filename: 'seed-graphic-tall.svg', content: makeSeedSvg(800, 1200, '#201033', '#090314', '#c084fc', 'EDITORIAL POSTER', 'Visual design') },
+  { filename: 'seed-graphic-1.svg', content: makeSeedSvg(800, 700, '#121826', '#05070a', '#38bdf8', 'GRID SPECIMEN', 'Visual exploration') },
+  { filename: 'seed-graphic-wide.svg', content: makeSeedSvg(1200, 650, '#1c1224', '#08050d', '#f472b6', '3D PACKAGING', 'Wide showcase artwork') },
+  { filename: 'seed-graphic-2.svg', content: makeSeedSvg(800, 700, '#18181f', '#07070a', '#facc15', 'TYPE SPECIMEN', 'Brand direction') },
+];
+
 export function createSeedData() {
   return {
+    themePresets: THEME_PRESETS,
     profile: {
       brandName: 'DESIGNER',
       fullName: 'Alex Rivera',
@@ -131,7 +169,9 @@ export function createSeedData() {
       headlineEm2: 'Developer.',
       subheadline:
         'Specializing in B2B SaaS & AI-powered enterprise products — I turn complex workflows into intuitive experiences, and bring them to life with code.',
-      portraitUrl: '/placeholders/portrait.svg',
+      heroCtaPrimary: 'View case studies',
+      heroCtaSecondary: 'Read philosophy',
+      portraitUrl: '/uploads/seed-portrait.svg',
       resumeUrl: '',
       email: 'hello@example.com',
       locationText: 'Crafted in San Francisco',
@@ -160,6 +200,15 @@ export function createSeedData() {
       ],
     },
     home: {
+      selectedWorkHeading: 'Selected Work',
+      selectedWorkEyebrow: 'Product Design & Research',
+      workPageTitle: 'Selected Work',
+      workPageSubtitle:
+        'Case studies covering B2B SaaS product design, full-stack tooling, design systems, and visual work.',
+      researchPageTitle: 'Research',
+      researchPageSubtitle:
+        'Thoughts on enterprise UX reverse-engineering, non-deterministic AI interfaces, and layout architecture.',
+      philosophyHeading: 'Philosophy',
       philosophyLead:
         'Simplicity through thoughtful design. AI that empowers people. Every interaction should make work clearer, faster, and more meaningful.',
       philosophyBody:
@@ -168,6 +217,7 @@ export function createSeedData() {
         { value: 3, suffix: '+', label: 'Years in product design' },
         { value: 8, suffix: '+', label: 'Enterprise Products Designed' },
       ],
+      aiWorkflowHeading: 'AI as Design Partner',
       aiWorkflowIntro:
         'A systematic framework describing how I incorporate agentic AI and machine intelligence throughout my end-to-end design process. Click any phase below to examine details.',
       aiWorkflowSteps: [
@@ -224,11 +274,16 @@ export function createSeedData() {
       ],
     },
     about: {
-      portraitUrl: '/placeholders/portrait.svg',
+      pageTitle: 'About Me',
+      capabilitiesHeading: 'Core Capabilities',
+      radarHeading: 'Design Profile',
+      experienceHeading: 'Professional History',
+      educationHeading: 'Education',
+      portraitUrl: '/uploads/seed-portrait.svg',
       bioLead:
         'I am a Product Designer & Technologist specializing in complex B2B platforms, design systems, and AI workflow automation.',
       bioBody:
-        'With a foundation in Computer Science and Human-Centered Design, I bridge design and engineering. Upload your own photo, edit every section, and customize the competency radar chart directly from the Admin Panel.',
+        'With a foundation in Computer Science and Human-Centered Design, I bridge design and engineering across research, systems architecture, and production code.',
       capabilities: [
         'Product Strategy',
         'User Experience & Research',
@@ -318,27 +373,27 @@ export function createSeedData() {
       sketchbookTitle: 'Beyond The Screen',
       sketchbookLead: 'Drawing taught me to observe.',
       sketchbookBody:
-        'Upload pencil sketches, photography, or visual studies in the Admin Panel. Click any tile to inspect in the full-screen lightbox.',
+        'Observational sketches and visual studies exploring form, proportion, and contrast. Click any tile to inspect in full screen.',
       sketches: [
         {
           id: 'sk-1',
           title: 'Portrait Study',
           caption: 'Charcoal & Pencil · Observational Study',
-          imageUrl: '/placeholders/sketch-1.svg',
+          imageUrl: '/uploads/seed-sketch-1.svg',
           featured: true,
         },
         {
           id: 'sk-2',
           title: 'Architectural Form',
           caption: 'Proportion & Grid Study',
-          imageUrl: '/placeholders/sketch-2.svg',
+          imageUrl: '/uploads/seed-sketch-2.svg',
           featured: false,
         },
         {
           id: 'sk-3',
           title: 'Light & Contrast',
           caption: 'Value Study',
-          imageUrl: '/placeholders/sketch-3.svg',
+          imageUrl: '/uploads/seed-sketch-3.svg',
           featured: false,
         },
       ],
@@ -354,8 +409,8 @@ export function createSeedData() {
         tags: ['Civic Tech', 'Mobile Design', 'UX Research', 'Product Design'],
         summary:
           'A simpler, safer and more transparent way to report civic issues — removing administrative complexity from the citizen and moving it into the system.',
-        coverImage: '/placeholders/case-emerald.svg',
-        heroImage: '/placeholders/case-emerald.svg',
+        coverImage: '/uploads/seed-case-emerald.svg',
+        heroImage: '/uploads/seed-case-emerald.svg',
         theme: 'namma-yatri',
         date: '2026-08-10',
         featured: true,
@@ -428,8 +483,8 @@ export function createSeedData() {
         tags: ['Full-Stack Development', 'UI/UX Design', 'Real-time Feeds'],
         summary:
           'A real-time aggregation dashboard scanning feeds with customizable filters, a sharp dark UI, and automated alerts.',
-        coverImage: '/placeholders/case-cobalt.svg',
-        heroImage: '/placeholders/case-cobalt.svg',
+        coverImage: '/uploads/seed-case-cobalt.svg',
+        heroImage: '/uploads/seed-case-cobalt.svg',
         theme: 'job-pulse',
         date: '2026-08-05',
         featured: true,
@@ -471,8 +526,8 @@ export function createSeedData() {
         tags: ['B2B SaaS', 'AI Product Design', 'Enterprise'],
         summary:
           'Designed an AI-powered Bench Sales platform that simplifies consultant tracking, submission management, and recruiter decision-making.',
-        coverImage: '/placeholders/case-purple.svg',
-        heroImage: '/placeholders/case-purple.svg',
+        coverImage: '/uploads/seed-case-purple.svg',
+        heroImage: '/uploads/seed-case-purple.svg',
         theme: 'bench-sales',
         date: '2026-06-18',
         featured: true,
@@ -511,8 +566,8 @@ export function createSeedData() {
         tags: ['Design Systems', 'Tokens', 'UI Architecture'],
         summary:
           'A structured primitive-to-semantic color and spacing token system built for scalable multi-product interfaces.',
-        coverImage: '/placeholders/case-violet.svg',
-        heroImage: '/placeholders/case-violet.svg',
+        coverImage: '/uploads/seed-case-violet.svg',
+        heroImage: '/uploads/seed-case-violet.svg',
         theme: 'design-system',
         date: '2026-05-12',
         featured: false,
@@ -551,28 +606,28 @@ export function createSeedData() {
         id: 'gfx-1',
         title: 'Editorial Poster Series',
         category: 'Photoshop · 2026',
-        imageUrl: '/placeholders/graphic-tall.svg',
+        imageUrl: '/uploads/seed-graphic-tall.svg',
         span: 'tall',
       },
       {
         id: 'gfx-2',
         title: 'Monochrome Grid Study',
         category: 'Visual Design · 2026',
-        imageUrl: '/placeholders/graphic-1.svg',
+        imageUrl: '/uploads/seed-graphic-1.svg',
         span: 'normal',
       },
       {
         id: 'gfx-3',
         title: 'Packaging 3D Exploration',
         category: 'Digital Art · 2026',
-        imageUrl: '/placeholders/graphic-wide.svg',
+        imageUrl: '/uploads/seed-graphic-wide.svg',
         span: 'wide',
       },
       {
         id: 'gfx-4',
         title: 'Typography Specimen',
         category: 'Brand Direction · 2025',
-        imageUrl: '/placeholders/graphic-2.svg',
+        imageUrl: '/uploads/seed-graphic-2.svg',
         span: 'normal',
       },
     ],
@@ -586,7 +641,7 @@ export function createSeedData() {
         category: 'Financial Technology',
         summary:
           'How Stripe communicates a complex infrastructure product to multiple technical and executive audiences while guiding them toward conversion.',
-        heroImage: '/placeholders/case-blurple.svg',
+        heroImage: '/uploads/seed-case-blurple.svg',
         theme: 'stripe',
         date: '2026-06-22',
         published: true,
@@ -624,7 +679,7 @@ export function createSeedData() {
         category: 'Interaction Design',
         summary:
           'Designing predictable user controls, confidence signals, and error tolerances around stochastic AI responses.',
-        heroImage: '/placeholders/case-navy.svg',
+        heroImage: '/uploads/seed-case-navy.svg',
         theme: 'research',
         date: '2025-11-10',
         published: true,

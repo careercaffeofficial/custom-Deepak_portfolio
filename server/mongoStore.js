@@ -11,7 +11,6 @@ export class MongoPortfolioStore {
   }
 
   async connect() {
-    // Prevent Node 20+ Happy Eyeballs (autoSelectFamily) from breaking MongoDB Atlas TLS handshakes
     net.setDefaultAutoSelectFamily?.(false);
 
     const isTlsUri = this.uri.startsWith('mongodb+srv://') || /[?&](tls|ssl)=true/i.test(this.uri);
@@ -69,7 +68,10 @@ export class MongoPortfolioStore {
 
   async readPortfolio() {
     const [configs, works, graphics, research] = await Promise.all([
-      this.db.collection('site_config').find({ _id: { $in: ['profile', 'home', 'about', 'researchStats'] } }).toArray(),
+      this.db
+        .collection('site_config')
+        .find({ _id: { $in: ['profile', 'home', 'about', 'researchStats', 'themePresets'] } })
+        .toArray(),
       this.db.collection('works').find({}, { projection: { _id: 0 } }).sort({ order: 1 }).toArray(),
       this.db.collection('graphics').find({}, { projection: { _id: 0 } }).sort({ order: 1 }).toArray(),
       this.db.collection('research').find({}, { projection: { _id: 0 } }).sort({ order: 1 }).toArray(),
@@ -84,12 +86,13 @@ export class MongoPortfolioStore {
       graphics: graphics.map(({ order: _o, ...rest }) => rest),
       research: research.map(({ order: _o, ...rest }) => rest),
       researchStats: byId.researchStats || [],
+      themePresets: byId.themePresets || {},
     };
   }
 
   async writePortfolio(data) {
     const configCol = this.db.collection('site_config');
-    await Promise.all([
+    const ops = [
       configCol.updateOne({ _id: 'profile' }, { $set: { value: data.profile || {} } }, { upsert: true }),
       configCol.updateOne({ _id: 'home' }, { $set: { value: data.home || {} } }, { upsert: true }),
       configCol.updateOne({ _id: 'about' }, { $set: { value: data.about || {} } }, { upsert: true }),
@@ -98,7 +101,17 @@ export class MongoPortfolioStore {
         { $set: { value: data.researchStats || [] } },
         { upsert: true }
       ),
-    ]);
+    ];
+    if (data.themePresets && Object.keys(data.themePresets).length > 0) {
+      ops.push(
+        configCol.updateOne(
+          { _id: 'themePresets' },
+          { $set: { value: data.themePresets } },
+          { upsert: true }
+        )
+      );
+    }
+    await Promise.all(ops);
 
     await this.replaceCollection('works', data.works || []);
     await this.replaceCollection('graphics', data.graphics || []);
@@ -135,7 +148,6 @@ export class MongoPortfolioStore {
   }
 
   async saveMediaFile({ filename, buffer, mimetype, originalName }) {
-    // Replace if same filename exists
     const existing = await this.bucket.find({ filename }).toArray();
     for (const file of existing) {
       await this.bucket.delete(file._id);
@@ -159,6 +171,11 @@ export class MongoPortfolioStore {
       size: buffer.length,
       mimetype: mimetype || 'application/octet-stream',
     };
+  }
+
+  async hasMediaFile(filename) {
+    const files = await this.bucket.find({ filename }).limit(1).toArray();
+    return files.length > 0;
   }
 
   async listMediaFiles() {

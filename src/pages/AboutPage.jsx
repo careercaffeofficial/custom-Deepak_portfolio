@@ -37,13 +37,14 @@ export default function AboutPage() {
 
   const about = data?.about || {};
   const sketches = about.sketches || [];
+  const portraitSrc = about.portraitUrl || data?.profile?.portraitUrl || '';
 
   return (
     <div className="page" id="page-about">
       <main className="container" style={{ paddingTop: '110px' }}>
         <div className="project-layout about-layout">
           <nav className="sticky-nav" aria-label="About sections">
-            <div className="sticky-nav-header">About Me</div>
+            <div className="sticky-nav-header">{about.pageTitle}</div>
             {SECTIONS.map((s) => (
               <a
                 key={s.id}
@@ -58,16 +59,15 @@ export default function AboutPage() {
           <div className="project-content-block">
             <section id="bio" className="project-content-section">
               <h1 className="case-section-title" style={{ marginBottom: '24px' }}>
-                About Me
+                {about.pageTitle}
               </h1>
-              <div className="portrait-container" style={{ width: '260px', height: '320px', marginBottom: '28px' }}>
-                <div className="portrait" style={{ width: '100%', height: '100%' }}>
-                  <img
-                    src={about.portraitUrl || data?.profile?.portraitUrl || '/placeholders/portrait.svg'}
-                    alt={data?.profile?.fullName || 'About Portrait'}
-                  />
+              {portraitSrc && (
+                <div className="portrait-container" style={{ width: '260px', height: '320px', marginBottom: '28px' }}>
+                  <div className="portrait" style={{ width: '100%', height: '100%' }}>
+                    <img src={portraitSrc} alt={data?.profile?.fullName || ''} />
+                  </div>
                 </div>
-              </div>
+              )}
               <p className="body-large text-primary" style={{ marginBottom: '18px', fontWeight: 500 }}>
                 {about.bioLead}
               </p>
@@ -75,7 +75,7 @@ export default function AboutPage() {
             </section>
 
             <section id="capabilities" className="project-content-section">
-              <h2 className="case-section-title">Core Capabilities</h2>
+              <h2 className="case-section-title">{about.capabilitiesHeading}</h2>
               <div className="capabilities-grid">
                 {(about.capabilities || []).map((cap, idx) => (
                   <div key={`${cap}-${idx}`} className="capability-item">
@@ -87,7 +87,7 @@ export default function AboutPage() {
             </section>
 
             <section id="designProfileSection" className="project-content-section">
-              <h2 className="case-section-title">Design Profile</h2>
+              <h2 className="case-section-title">{about.radarHeading}</h2>
               <p className="body-base text-secondary" style={{ marginBottom: '28px' }}>
                 {about.radarSubtitle}
               </p>
@@ -95,7 +95,7 @@ export default function AboutPage() {
             </section>
 
             <section id="experience" className="project-content-section">
-              <h2 className="case-section-title">Professional History</h2>
+              <h2 className="case-section-title">{about.experienceHeading}</h2>
               {(about.experience || []).map((exp) => (
                 <div key={exp.id} className="timeline-item">
                   <div className="timeline-header">
@@ -114,7 +114,7 @@ export default function AboutPage() {
             </section>
 
             <section id="education" className="project-content-section">
-              <h2 className="case-section-title">Education</h2>
+              <h2 className="case-section-title">{about.educationHeading}</h2>
               {(about.education || []).map((edu) => (
                 <div key={edu.id} className="timeline-item">
                   <div className="timeline-header">
@@ -133,7 +133,7 @@ export default function AboutPage() {
             </section>
 
             <section id="sketchbook" className="project-content-section">
-              <h2 className="case-section-title">{about.sketchbookTitle || 'Beyond The Screen'}</h2>
+              <h2 className="case-section-title">{about.sketchbookTitle}</h2>
               <div style={{ marginBottom: '24px' }}>
                 <p className="body-large text-primary" style={{ marginBottom: '10px', fontWeight: 600 }}>
                   {about.sketchbookLead}
@@ -157,7 +157,7 @@ export default function AboutPage() {
                       )
                     }
                   >
-                    <img src={sk.imageUrl} alt={sk.title} />
+                    {sk.imageUrl && <img src={sk.imageUrl} alt={sk.title} />}
                     <figcaption>{sk.title}</figcaption>
                   </figure>
                 ))}

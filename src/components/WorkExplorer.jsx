@@ -197,7 +197,7 @@ export default function WorkExplorer({
           </div>
           {graphics.length === 0 ? (
             <div className="work-empty">
-              <p className="body-large text-secondary">No graphic design items uploaded yet.</p>
+              <p className="body-large text-secondary">No graphic design items yet.</p>
             </div>
           ) : (
             <div className="graphic-grid">
@@ -222,7 +222,7 @@ export default function WorkExplorer({
                     )
                   }
                 >
-                  <img src={item.imageUrl} alt={item.title} />
+                  {item.imageUrl && <img src={item.imageUrl} alt={item.title} />}
                   <div className="graphic-overlay">
                     <span>{item.title}</span>
                     <small>{item.category}</small>
@@ -234,7 +234,7 @@ export default function WorkExplorer({
         </div>
       ) : items.length === 0 ? (
         <div className="work-empty">
-          <p className="body-large text-secondary">No projects in this category yet — add one in the Admin Panel.</p>
+          <p className="body-large text-secondary">No projects in this category yet.</p>
         </div>
       ) : (
         <div id="workCards" data-view={viewMode}>
@@ -287,11 +287,13 @@ export default function WorkExplorer({
               </div>
               <div className="case-image-wrapper">
                 <div className="case-image">
-                  <img
-                    src={item.coverImage || '/placeholders/case-purple.svg'}
-                    alt={item.title}
-                    style={item.underNda ? { filter: 'blur(6px)', opacity: 0.6 } : undefined}
-                  />
+                  {item.coverImage && (
+                    <img
+                      src={item.coverImage}
+                      alt={item.title}
+                      style={item.underNda ? { filter: 'blur(6px)', opacity: 0.6 } : undefined}
+                    />
+                  )}
                 </div>
               </div>
             </div>

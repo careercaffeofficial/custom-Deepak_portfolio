@@ -14,7 +14,7 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const brand = data?.profile?.brandName || 'PORTFOLIO';
+  const brand = data?.profile?.brandName || '';
   const resumeUrl = data?.profile?.resumeUrl;
 
   const navClass = ({ isActive }) => (isActive ? 'active' : '');
@@ -37,9 +37,6 @@ export default function Navbar() {
         </NavLink>
         <NavLink to="/research" className={navClass} onClick={() => setMobileOpen(false)}>
           Research
-        </NavLink>
-        <NavLink to="/admin" className={navClass} onClick={() => setMobileOpen(false)}>
-          Admin Panel
         </NavLink>
         {resumeUrl && (
           <a href={resumeUrl} target="_blank" rel="noopener noreferrer" onClick={() => setMobileOpen(false)}>
@@ -80,14 +77,10 @@ export default function Navbar() {
             <NavLink to="/research" className={navClass}>
               Research
             </NavLink>
-            {resumeUrl ? (
+            {resumeUrl && (
               <a href={resumeUrl} target="_blank" rel="noopener noreferrer" className="nav-resume-pill">
                 Resume ↗
               </a>
-            ) : (
-              <NavLink to="/admin" className="nav-resume-pill">
-                Admin ↗
-              </NavLink>
             )}
             <span
               className="command-badge"
