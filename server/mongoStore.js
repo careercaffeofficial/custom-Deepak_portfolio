@@ -16,13 +16,14 @@ export class MongoPortfolioStore {
     const isTlsUri = this.uri.startsWith('mongodb+srv://') || /[?&](tls|ssl)=true/i.test(this.uri);
     const clientOptions = {
       autoSelectFamily: false,
-      serverSelectionTimeoutMS: 8000,
-      connectTimeoutMS: 8000,
-      ...(isTlsUri ? { secureProtocol: 'TLSv1_2_method' } : {}),
+      family: 4,
+      serverSelectionTimeoutMS: 10000,
+      connectTimeoutMS: 10000,
+      ...(isTlsUri ? { ecdhCurve: 'X25519:P-256:P-384' } : {}),
     };
 
     let lastErr;
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt < 5; attempt++) {
       this.client = new MongoClient(this.uri, clientOptions);
       try {
         await this.client.connect();
@@ -33,8 +34,8 @@ export class MongoPortfolioStore {
         lastErr = err;
         await this.client.close().catch(() => {});
         this.client = null;
-        if (attempt === 0) {
-          await new Promise((r) => setTimeout(r, 400));
+        if (attempt < 4) {
+          await new Promise((r) => setTimeout(r, 500));
         }
       }
     }
